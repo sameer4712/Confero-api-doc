@@ -1,0 +1,490 @@
+openapi: 3.0.0
+
+info:
+  title: Confero
+  description: >
+    Complete API documentation converted from Postman/PDF documentation.
+    Includes Authentication, User Profiles, Search, Matching, Connections,
+    Chat, Calls (WebRTC), Notifications, and Admin APIs.
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com
+    description: Production
+  - url: http://localhost:5000
+    description: Local Development
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          example: AUTH_INVALID
+        message:
+          type: string
+          example: Invalid credentials
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Authentication
+  - name: Users
+  - name: Search
+  - name: Matching
+  - name: Connections
+  - name: Chat
+  - name: Calls
+  - name: Notifications
+  - name: Admin
+
+paths:
+
+  ############################
+  # AUTHENTICATION API
+  ############################
+
+  /auth/signup:
+    post:
+      tags: [Authentication]
+      summary: Create new account
+      responses:
+        "201":
+          description: Account created
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: user@example.com
+                password:
+                  type: string
+                  example: mypassword
+      responses:
+        "200":
+          description: Login successful
+        "401":
+          description: Invalid credentials
+
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Refresh JWT token
+      responses:
+        "200":
+          description: Token refreshed
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/password-reset/request:
+    post:
+      tags: [Authentication]
+      summary: Request password reset email
+      responses:
+        "200":
+          description: Reset email sent
+
+  /auth/password-reset/confirm:
+    post:
+      tags: [Authentication]
+      summary: Confirm password reset
+      responses:
+        "200":
+          description: Password reset successful
+
+  ############################
+  # USER & PROFILE API
+  ############################
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Get own profile
+      responses:
+        "200":
+          description: User profile
+    patch:
+      tags: [Users]
+      summary: Update own profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: John Doe
+                bio:
+                  type: string
+                  example: Software Engineer
+                skills:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Profile updated
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Get public profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public profile
+
+  /uploads/presign:
+    post:
+      tags: [Users]
+      summary: Generate presigned upload URL
+      responses:
+        "200":
+          description: Upload URL generated
+
+  ############################
+  # SEARCH API
+  ############################
+
+  /search/users:
+    get:
+      tags: [Search]
+      summary: Search users by filters
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            example: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            example: 20
+      responses:
+        "200":
+          description: Search results
+
+  /suggestions/recommendations:
+    get:
+      tags: [Search]
+      summary: AI-based user recommendations
+      responses:
+        "200":
+          description: Recommendations list
+
+  ############################
+  # MATCHING API
+  ############################
+
+  /match/start:
+    post:
+      tags: [Matching]
+      summary: Start matching queue
+      responses:
+        "200":
+          description: Matching started
+
+  /match/skip:
+    post:
+      tags: [Matching]
+      summary: Skip current match
+      responses:
+        "200":
+          description: Match skipped
+
+  /match/status:
+    get:
+      tags: [Matching]
+      summary: Get matching queue status
+      responses:
+        "200":
+          description: Current status
+
+  ############################
+  # CONNECTIONS API
+  ############################
+
+  /connections/request:
+    post:
+      tags: [Connections]
+      summary: Send connection request
+      responses:
+        "200":
+          description: Request sent
+
+  /connections/{id}/accept:
+    post:
+      tags: [Connections]
+      summary: Accept connection request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Connection accepted
+
+  /connections/{id}/decline:
+    post:
+      tags: [Connections]
+      summary: Decline connection request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Connection declined
+
+  /connections:
+    get:
+      tags: [Connections]
+      summary: List all connections
+      responses:
+        "200":
+          description: Connections list
+
+  ############################
+  # CHAT API
+  ############################
+
+  /chats:
+    post:
+      tags: [Chat]
+      summary: Create chat
+      responses:
+        "201":
+          description: Chat created
+    get:
+      tags: [Chat]
+      summary: List chats
+      responses:
+        "200":
+          description: Chats list
+
+  /chats/{chatId}/messages:
+    get:
+      tags: [Chat]
+      summary: Get chat messages
+      parameters:
+        - in: path
+          name: chatId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Messages list
+    post:
+      tags: [Chat]
+      summary: Send chat message
+      parameters:
+        - in: path
+          name: chatId
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Message sent
+
+  ############################
+  # CALLS / WEBRTC API
+  ############################
+
+  /rooms:
+    post:
+      tags: [Calls]
+      summary: Create call room
+      responses:
+        "201":
+          description: Room created
+
+  /rooms/{id}:
+    get:
+      tags: [Calls]
+      summary: Get call room info
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room info
+
+  /rooms/{id}/end:
+    post:
+      tags: [Calls]
+      summary: End call
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Call ended
+
+  ############################
+  # ADMIN API
+  ############################
+
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Get admin dashboard analytics
+      description: Returns metrics for calls, users, and matches
+      responses:
+        "200":
+          description: Dashboard metrics
+
+  /admin/calls:
+    get:
+      tags: [Admin]
+      summary: Get all video call records
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of video calls
+
+  /admin/calls/{callId}:
+    get:
+      tags: [Admin]
+      summary: Get single call details
+      parameters:
+        - in: path
+          name: callId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Call details
+
+  /admin/reports:
+    get:
+      tags: [Admin]
+      summary: Get reported users
+      responses:
+        "200":
+          description: Reported users list
+
+  /admin/reports/{reportId}:
+    get:
+      tags: [Admin]
+      summary: Get reported user details
+      parameters:
+        - in: path
+          name: reportId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Report details
+
+  /admin/banned-users:
+    get:
+      tags: [Admin]
+      summary: Get all banned users
+      responses:
+        "200":
+          description: Banned users list
+
+  /admin/users/{id}/ban:
+    post:
+      tags: [Admin]
+      summary: Ban a user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User banned successfully
+
+  /admin/users/{id}/unban:
+    post:
+      tags: [Admin]
+      summary: Unban a user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User unbanned successfully
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Get all platform users
+      responses:
+        "200":
+          description: Users list
+
+  /admin/users/{id}:
+    get:
+      tags: [Admin]
+      summary: Get user profile (admin view)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User profile
